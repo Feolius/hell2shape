@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tests\Lexer;
+namespace Feolius\Hell2Shape\Tests\Lexer;
 
 use Feolius\Hell2Shape\Helper\VarDumper;
 use Feolius\Hell2Shape\Lexer\Lexer;
