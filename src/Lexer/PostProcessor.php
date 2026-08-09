@@ -55,7 +55,8 @@ final class PostProcessor
             }
 
             if ($token->type !== Lexer::T_STRING) {
-                $result[] = new Token($token->type, $token->value, $token->line, $token->column - $columnOffset);
+                $result[] = $columnOffset > 0 ?
+                    new Token($token->type, $token->value, $token->line, $token->column - $columnOffset) : $token;
                 continue;
             }
 
