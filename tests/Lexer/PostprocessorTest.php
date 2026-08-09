@@ -116,6 +116,87 @@ class PostprocessorTest extends TestCase
                     new Token(Lexer::T_STRING, 'string(3) "a""', 5, 12),
                 ],
             ],
+
+            // --- Column correction tests ---
+
+            'column of token after escaped string on same line is corrected' => [
+                // Preprocessed: string(3) "a\"b"  (16 chars, 1 extra backslash)
+                // Token after it on the same line has its column shifted by 1.
+                'input' => [
+                    new Token(Lexer::T_STRING, 'string(3) "a\"b"', 1, 1),
+                    new Token(Lexer::T_WS, ' ', 1, 17),
+                ],
+                'expected' => [
+                    new Token(Lexer::T_STRING, 'string(3) "a"b"', 1, 1),
+                    new Token(Lexer::T_WS, ' ', 1, 16),
+                ],
+            ],
+            'column offset resets on new line' => [
+                // The escaped string is on line 1; the token on line 2 must not be affected.
+                'input' => [
+                    new Token(Lexer::T_STRING, 'string(3) "a\"b"', 1, 1),
+                    new Token(Lexer::T_INT, 'int(5)', 2, 3),
+                ],
+                'expected' => [
+                    new Token(Lexer::T_STRING, 'string(3) "a"b"', 1, 1),
+                    new Token(Lexer::T_INT, 'int(5)', 2, 3),
+                ],
+            ],
+            'column correction is cumulative for two escaped strings on same line' => [
+                // First  string(1) "\""  = 14 preprocessed chars, 13 unescaped → offset +1
+                // Second string(1) "\""  same → offset +1 again = 2 total
+                'input' => [
+                    new Token(Lexer::T_STRING, 'string(1) "\""', 1, 1),
+                    new Token(Lexer::T_WS, ' ', 1, 15),
+                    new Token(Lexer::T_STRING, 'string(1) "\""', 1, 16),
+                    new Token(Lexer::T_WS, ' ', 1, 30),
+                ],
+                'expected' => [
+                    new Token(Lexer::T_STRING, 'string(1) """', 1, 1),
+                    new Token(Lexer::T_WS, ' ', 1, 14),
+                    new Token(Lexer::T_STRING, 'string(1) """', 1, 15),
+                    new Token(Lexer::T_WS, ' ', 1, 28),
+                ],
+            ],
+            'tokens before escaped string on same line are not affected' => [
+                // The T_WS comes before the T_STRING; offset is still 0 at that point.
+                'input' => [
+                    new Token(Lexer::T_WS, ' ', 1, 1),
+                    new Token(Lexer::T_STRING, 'string(3) "a\"b"', 1, 2),
+                ],
+                'expected' => [
+                    new Token(Lexer::T_WS, ' ', 1, 1),
+                    new Token(Lexer::T_STRING, 'string(3) "a"b"', 1, 2),
+                ],
+            ],
+            'multi-line string: only last-line extra chars affect column offset' => [
+                // Content (escaped): "a\n\""  →  unescaped: "a\n""
+                // Last line escaped:  \"  (2 chars)
+                // Last line unescaped: "  (1 char)  → 1 extra char on last line
+                // The T_WS that follows on the same last line must be corrected by 1.
+                'input' => [
+                    new Token(Lexer::T_STRING, "string(3) \"a\na\n\\\"\"", 1, 1),
+                    new Token(Lexer::T_WS, ' ', 3, 3),
+                ],
+                'expected' => [
+                    new Token(Lexer::T_STRING, "string(3) \"a\na\n\"\"", 1, 1),
+                    new Token(Lexer::T_WS, ' ', 3, 2),
+                ],
+            ],
+            'multi-line string: escape on first line only does not affect last-line offset' => [
+                // Content (escaped): "\"a\nb"  →  unescaped: ""a\nb"
+                // Last line escaped:  b"  (2 chars)
+                // Last line unescaped: b"  (2 chars)  → 0 extra chars on last line
+                // The T_WS that follows on the same last line must NOT be corrected.
+                'input' => [
+                    new Token(Lexer::T_STRING, "string(3) \"\\\"a\nb\"", 1, 1),
+                    new Token(Lexer::T_WS, ' ', 2, 4),
+                ],
+                'expected' => [
+                    new Token(Lexer::T_STRING, "string(3) \"\"a\nb\"", 1, 1),
+                    new Token(Lexer::T_WS, ' ', 2, 4),
+                ],
+            ],
         ];
     }
 }
