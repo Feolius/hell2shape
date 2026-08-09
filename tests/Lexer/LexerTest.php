@@ -117,6 +117,33 @@ END;
         self::assertEquals($tokens[9]->column, 5);
     }
 
+    public function testStringWithDoubleQuoteAndBackslash(): void
+    {
+        $input = VarDumper::dump('path\\"quoted"');
+        $lexer = new Lexer();
+        $tokens = $lexer->tokenize($input);
+
+        $stringToken = $tokens[0];
+        self::assertEquals(Lexer::T_STRING, $stringToken->type);
+        self::assertStringContainsString('path\\"quoted"', $stringToken->value);
+    }
+
+    public function testStringWithNoNewlineAfterClosingQuote(): void
+    {
+        // The old regex required the closing " to be followed by \n or end-of-string.
+        // This inline input has a string token NOT at end of input and NOT followed by
+        // a newline — it is followed by a space and another token on the same line.
+        // With the old pattern this would fail to tokenize; with the new one it works.
+        $input = 'string(5) "hello" string(5) "world"';
+        $lexer = new Lexer();
+        $tokens = $lexer->tokenize($input);
+
+        $types = array_map(fn(Token $t) => $t->type, $tokens);
+        self::assertEquals([Lexer::T_STRING, Lexer::T_WS, Lexer::T_STRING, Lexer::T_END], $types);
+        self::assertStringContainsString('hello', $tokens[0]->value);
+        self::assertStringContainsString('world', $tokens[2]->value);
+    }
+
     public function testComplexArray(): void
     {
         $a = new A(5);

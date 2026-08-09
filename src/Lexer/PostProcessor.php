@@ -3,7 +3,7 @@
 namespace Feolius\Hell2Shape\Lexer;
 
 /**
- * Reverses the escaping applied by {@see Preprocessor::process()}.
+ * Reverses the escaping applied by {@see PreProcessor::process()}.
  *
  * After the Lexer has tokenised the preprocessed input, every T_STRING token
  * still carries the escaped form of its value (e.g. `string(4) "a\"b"`).
@@ -34,7 +34,7 @@ namespace Feolius\Hell2Shape\Lexer;
  *
  * All other token types are passed through with only their column corrected.
  */
-final class Postprocessor
+final class PostProcessor
 {
     /**
      * @param list<Token> $tokens

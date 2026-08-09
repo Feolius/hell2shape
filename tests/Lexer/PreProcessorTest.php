@@ -2,18 +2,18 @@
 
 namespace Feolius\Hell2Shape\Tests\Lexer;
 
-use Feolius\Hell2Shape\Lexer\Preprocessor;
+use Feolius\Hell2Shape\Lexer\PreProcessor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(Preprocessor::class)]
-class PreprocessorTest extends TestCase
+#[CoversClass(PreProcessor::class)]
+class PreProcessorTest extends TestCase
 {
     #[DataProvider('processDataProvider')]
     public function testProcess(string $input, string $expected): void
     {
-        $preprocessor = new Preprocessor();
+        $preprocessor = new PreProcessor();
         self::assertSame($expected, $preprocessor->process($input));
     }
 

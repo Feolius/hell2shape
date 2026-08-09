@@ -3,19 +3,19 @@
 namespace Feolius\Hell2Shape\Tests\Lexer;
 
 use Feolius\Hell2Shape\Lexer\Lexer;
-use Feolius\Hell2Shape\Lexer\Postprocessor;
+use Feolius\Hell2Shape\Lexer\PostProcessor;
 use Feolius\Hell2Shape\Lexer\Token;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(Postprocessor::class)]
-class PostprocessorTest extends TestCase
+#[CoversClass(PostProcessor::class)]
+class PostProcessorTest extends TestCase
 {
     #[DataProvider('processDataProvider')]
     public function testProcess(array $input, array $expected): void
     {
-        $postprocessor = new Postprocessor();
+        $postprocessor = new PostProcessor();
         $result = $postprocessor->process($input);
 
         self::assertCount(count($expected), $result);

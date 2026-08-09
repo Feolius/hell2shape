@@ -64,7 +64,7 @@
 
 ## Data Flow
 1. STDIN → var_dump text input
-2. var_dump → Lexer → tokens
+2. var_dump → PreProcessor → escaped input → Lexer → raw tokens → PostProcessor → corrected tokens
 3. tokens → Parser → AST
 4. AST → TypeGeneratorVisitor → Type IR
 5. Type IR → TypeFormatterVisitor → formatted string
