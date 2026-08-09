@@ -4,6 +4,12 @@ namespace Feolius\Hell2Shape\Lexer;
 
 final class Lexer
 {
+    public function __construct(
+        private readonly PreProcessor $preProcessor = new PreProcessor(),
+        private readonly PostProcessor $postProcessor = new PostProcessor(),
+    ) {
+    }
+
     public const string T_ARRAY = 'array';
 
     public const string T_ARROW = 'arrow';
@@ -58,6 +64,8 @@ final class Lexer
             $this->regexp = $this->buildRegexp();
         }
 
+        $input = $this->preProcessor->process($input);
+
         preg_match_all($this->regexp, $input, $matches, PREG_SET_ORDER);
 
         $tokens = [];
@@ -90,14 +98,13 @@ final class Lexer
 
         $tokens[] = new Token(self::T_END, '', $line, $column);
 
-        return $tokens;
+        return $this->postProcessor->process($tokens);
     }
 
     private function buildRegexp(): string
     {
         $patterns = [
-            // @TODO This fails if double quote is followed by new line. Possibly requires preprocessor.
-            self::T_STRING => 'string\(\d+\) \".*?\"(?=\\r?\\n|\z)',
+            self::T_STRING => 'string\(\d+\) \"(?:[^"\\\\]|\\\\.)*\"',
             self::T_INT => 'int\(\-?\d+\)',
             self::T_BOOL => 'bool\((?:true|false)\)',
             self::T_FLOAT => 'float\(\-?\d+\.?\d*\)',

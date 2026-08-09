@@ -20,7 +20,7 @@ namespace Feolius\Hell2Shape\Lexer;
  * string where every `string(N) "..."` segment has properly escaped
  * content, and its real closing quote can be found unambiguously.
  */
-final class Preprocessor
+final class PreProcessor
 {
     private const string PATTERN = '/string\((\d+)\) "/';
 
