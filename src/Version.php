@@ -9,7 +9,7 @@ namespace Feolius\Hell2Shape;
  */
 final class Version
 {
-    public const VERSION = '0.4.4';
+    public const VERSION = '0.5.0';
 
-    public const RELEASE_DATE = '2026-05-22';
+    public const RELEASE_DATE = '2026-08-09';
 }
